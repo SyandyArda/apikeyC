@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register Admin</title>
+    <style>
+        /* Sama seperti Login */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui; display: grid; place-items: center; min-height: 100vh; background: linear-gradient(45deg, #20002c, #cbb4d4); color: white; }
+        .container { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 2.5rem; border-radius: 15px; width: 90%; max-width: 400px; text-align: center; border: 1px solid rgba(255,255,255,0.2); }
+        input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 5px; border: none; }
+        button { background: #cbb4d4; color: #20002c; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Register Admin Baru</h2>
+        <form id="regAdmin">
+            <input type="email" name="email" placeholder="Email Admin Baru" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Daftar</button>
+        </form>
+        <p style="margin-top: 15px;"><a href="/" style="color: white;">Kembali</a></p>
+    </div>
+    <script>
+        document.getElementById('regAdmin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            const res = await fetch('/api/admin/register', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            alert(result.message);
+            if(result.success) window.location.href = '/login';
+        });
+    </script>
+</body>
+</html>
