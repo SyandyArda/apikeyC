@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register User</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh;
+            background: linear-gradient(45deg, #11998e, #38ef7d, #11998e); /* Warna beda dikit biar fresh */
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite; color: white;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .container {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); padding: 2.5rem;
+            border-radius: 15px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            width: 90%; max-width: 500px;
+        }
+        input {
+            width: 100%; padding: 12px; margin: 8px 0 20px;
+            border-radius: 6px; border: none; outline: none;
+        }
+        button {
+            width: 100%; padding: 12px; border-radius: 6px; border: none;
+            background: #fff; color: #11998e; font-weight: bold; cursor: pointer;
+        }
+        .result-area { margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 8px; display: none; }
+        textarea { width: 100%; background: transparent; color: #fff; border: none; font-family: monospace; resize: none; font-size: 1.1rem;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="margin-bottom: 20px; text-align: center;">Daftar & Ambil Key</h2>
+        <form id="regForm">
+            <label>Nama Depan</label>
+            <input type="text" name="first_name" required placeholder="Contoh: Budi">
+            
+            <label>Nama Belakang</label>
+            <input type="text" name="last_name" required placeholder="Contoh: Santoso">
+            
+            <label>Email</label>
+            <input type="email" name="email" required placeholder="budi@example.com">
+            
+            <button type="submit">Dapatkan API Key</button>
+        </form>
+        
+        <div class="result-area" id="resultArea">
+            <p>Registrasi Berhasil! Ini API Key Anda:</p>
+            <textarea id="apiKeyResult" rows="2" readonly></textarea>
+            <p style="font-size: 0.8rem; color: yellow;">*Simpan key ini, Anda tidak bisa login untuk melihatnya lagi.</p>
+        </div>
+        <p style="text-align: center; margin-top: 15px;"><a href="/" style="color: white;">Kembali ke Menu</a></p>
+    </div>
+
+    <script>
+        document.getElementById('regForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            const res = await fetch('/api/user/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+
+            if(result.success) {
+                document.getElementById('regForm').style.display = 'none';
+                document.getElementById('resultArea').style.display = 'block';
+                document.getElementById('apiKeyResult').value = result.apiKey;
+            } else {
+                alert(result.message);
+            }
+        });
+    </script>
+</body>
+</html>
