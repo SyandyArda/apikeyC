@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh;
+            background: linear-gradient(45deg, #eb3349, #f45c43);
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); padding: 2.5rem;
+            border-radius: 15px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            width: 90%; max-width: 400px; text-align: center;
+        }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; }
+        button { width: 100%; padding: 12px; background: white; color: #eb3349; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; margin-top: 10px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Admin Login</h2>
+        <br>
+        <form id="loginForm">
+            <input type="email" name="email" placeholder="Email Admin" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Masuk</button>
+        </form>
+        <p style="margin-top: 15px;"><a href="/" style="color: white; text-decoration: none;">&larr; Kembali</a></p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            
+            if(result.success) {
+                window.location.href = '/dashboard';
+            } else {
+                alert(result.message);
+            }
+        });
+    </script>
+</body>
+</html>
