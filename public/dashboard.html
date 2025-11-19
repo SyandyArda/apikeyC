@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui; padding: 20px;
+            background: #f0f2f5; color: #333;
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-logout {
+            background: #dc3545; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none;
+        }
+        table {
+            width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #007bff; color: white; }
+        tr:hover { background: #f1f1f1; }
+        .btn-del {
+            background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;
+        }
+        code { background: #eee; padding: 3px 6px; border-radius: 4px; font-family: monospace; color: #d63384; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>Dashboard Data User</h2>
+        <button onclick="logout()" class="btn-logout">Logout</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>API Key</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <tr><td colspan="5">Loading data...</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        // 1. Fungsi Fetch Data
+        async function loadData() {
+            const res = await fetch('/api/admin/users');
+            const result = await res.json();
+
+            if(!result.success) {
+                alert('Sesi habis, silakan login lagi.');
+                window.location.href = '/login';
+                return;
+            }
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            result.data.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.first_name} ${user.last_name}</td>
+                    <td>${user.email}</td>
+                    <td><code>${user.key_value || 'Tidak ada Key'}</code></td>
+                    <td>
+                        <button class="btn-del" onclick="deleteUser(${user.id})">Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 2. Fungsi Delete User
+        async function deleteUser(id) {
+            if(confirm('Yakin ingin menghapus user ini?')) {
+                const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+                const result = await res.json();
+                if(result.success) {
+                    loadData(); // Refresh table
+                } else {
+                    alert('Gagal menghapus');
+                }
+            }
+        }
+
+        // 3. Fungsi Logout
+        async function logout() {
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        // Load data saat halaman dibuka
+        loadData();
+    </script>
+</body>
+</html>
